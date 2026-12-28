@@ -6,7 +6,7 @@ import numpy as np
 from src.nozzle_solver import RocketNozzleSolver
 
 def main():
-    eps_range = np.linspace(3.0, 100.0, 100)
+    eps_vac = np.linspace(3.0, 100.0, 100)
 
     # Case 1: LOX / Methane (CH4) Analysis
     print("\n--- Running Analysis: LOX / CH4 ---")
@@ -17,7 +17,7 @@ def main():
         pc_psi=1000.0,
         mdot_kg_s=15.0,
     )
-    results_ch4 = solver_ch4.analyze_expansion(eps_range=eps_range, ambient_pa=101325.0)
+    results_ch4 = solver_ch4.analyze_expansion(eps_range=eps_vac, ambient_pa=0.0)
     solver_ch4.plot_trade_study(results_ch4, output_filename="lox_ch4_sea_level.png")
 
     print(f"Chamber temperature (Tc): {results_ch4['tc_k']:.2f} K")
