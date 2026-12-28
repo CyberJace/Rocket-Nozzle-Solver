@@ -54,13 +54,16 @@ class RocketNozzleSolver:
         """
         if eps_range is None:
             eps_range = np.linspace(3.0, 100.0, 50)
+        else:
+            eps_range = np.asarray(eps_range, dtype=float)
 
-        gamma_c, mw_c_g_mol = self.cea.get_Chamber_MolWt_gamma(
+        mw_c_g_mol, gamma_c = self.cea.get_Chamber_MolWt_gamma(
             Pc=self.pc_psi, MR=self.mr, eps=eps_range[0]
         )
-        tc_k = self.cea.get_Temperatures(
+        tc_r = self.cea.get_Temperatures(
             Pc=self.pc_psi, MR=self.mr, eps=eps_range[0]
         )[0]
+        tc_k = tc_r * (5.0 / 9.0)
 
         mw_c_kg_mol = mw_c_g_mol / 1000.0
         R_spec = self.UNIVERSAL_GAS_CONSTANT / mw_c_kg_mol
@@ -113,6 +116,7 @@ class RocketNozzleSolver:
             results["pe_bar"].append(pe_pa / 1e5)
             results["ve_m_s"].append(ve)
             results["thrust_kn"].append(F_total / 1000.0)
+            assert 150.0 < isp < 500.0, f"Unphysical chemical Isp={isp:.1f} s at eps={eps}"
             results["isp_s"].append(isp)
 
         return results
