@@ -18,7 +18,7 @@ def main():
         mdot_kg_s=15.0,
     )
     results_ch4 = solver_ch4.analyze_expansion(eps_range=eps_vac, ambient_pa=0.0)
-    solver_ch4.plot_trade_study(results_ch4, output_filename="lox_ch4_sea_level.png")
+    solver_ch4.plot_trade_study(results_ch4, output_filename="lox_ch4_vacuum.png")
 
     print(f"Chamber temperature (Tc): {results_ch4['tc_k']:.2f} K")
     print(f"Mean Molecular Weight (MW): {results_ch4['mw_g_mol']:.2f} g/mol")
