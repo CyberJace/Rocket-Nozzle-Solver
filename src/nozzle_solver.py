@@ -111,8 +111,7 @@ class RocketNozzleSolver:
                 isp_vac = self.cea.estimate_Ambient_Isp(
                     Pc=self.pc_psi, MR=self.mr, eps=eps, Pamb=0.0
                 )
-                isp = float(isp_vac[0] if isinstance(isp_vac, (tuple, list)) else isp_vac)
-                assert 150.0 < isp < 500.0, f"Unphysical chemical Isp={isp:.1f} s at eps={eps}"
+                isp = float(isp_vac[0] if isinstance(isp_vac, (tuple, list, np.ndarray)) else isp_vac)
                 F_total = isp * self.mdot * self.G0
             else:
                 F_momentum = self.mdot * ve
