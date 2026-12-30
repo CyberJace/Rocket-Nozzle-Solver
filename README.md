@@ -19,13 +19,14 @@ A python project that imports NASA CEA library to compare nozzle performances ba
 ## Tests
 * Successful run
 * Results Example:
-  * --- Running Analysis: LOX / CH4 ---
-  * [SUCCESS] Performance trade plot saved: outputs\lox_ch4_sea_level.png
-  * Chamber temperature (Tc): 6080.40 K
-  * Mean Molecular Weight (MW): 1.15 g/mol
-  * Throat Area (A*): 3746.06 cm^2
+*   --- Running Analysis: LOX / CH4 ---
+* [SUCCESS] Performance trade plot saved: outputs\lox_ch4_vacuum.png
+* Chamber temperature (Tc): 3378.00 K
+* Mean Molecular Weight (MW): 19.72 g/mol
+* Throat Area (A*): 1285.57 cm^2
  
-<img width="766" height="467" alt="image" src="https://github.com/user-attachments/assets/5c13a6cf-3d0f-4ae5-915e-5cf93d7d3b18" />
+<img width="1898" height="1007" alt="image" src="https://github.com/user-attachments/assets/c0a94029-4e83-4ec0-8736-51c5faa6fc04" />
+
 
 * Disclaimer:
   * This execution proves the syntax function and accurately exhibits 1D compressible flow across chemical equilibrium and expansion ratios, however does not automatically verify a vehicle is qualified for overall real-world flight under the limit of 1D gas assumptions.
@@ -50,7 +51,7 @@ pip install -r requirements.txt
 
 ### 4. Execute Main & Display Image of Trade Study
 * python main.py
-* start outputs\lox_ch4_sea_level.png
+* python -c "import numpy as np; from src.nozzle_solver import RocketNozzleSolver; s = RocketNozzleSolver(); r = s.analyze_expansion(eps_range=np.linspace(3.0, 100.0, 50), ambient_pa=0.0); s.plot_trade_study(r, output_filename='lox_ch4_vacuum.png', show_plot=True)"
 
 
 
