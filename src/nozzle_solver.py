@@ -48,6 +48,8 @@ class RocketNozzleSolver:
         Args:
             eps_range (np.ndarray, optional): Array of expansion ratios (Ae/A*).
             ambient_pa (float): Ambient pressure in Pa (Default: 101,325 Pa - Sea Level).
+            When <= 0.0, Isp and thrust use CEA's vacuum estimate while Mach/Pe/Ve
+            remain from the chamber-frozen loop (not a full shifting/vacuum-recomputed state).
 
         Returns:
             dict: Performance arrays for mach, exit pressure, exit velocity, thrust, and Isp.
@@ -105,18 +107,25 @@ class RocketNozzleSolver:
             ve = mach_e * a_exit
 
             # 1D Momentum & Pressure Thrust formulation
-            F_momentum = self.mdot * ve
-            F_pressure = (pe_pa - ambient_pa) * A_exit
-            F_total = F_momentum + F_pressure
-
-            isp = F_total / (self.mdot * self.G0)
+            if ambient_pa <= 0.0:
+                isp_vac = self.cea.estimate_Ambient_Isp(
+                    Pc=self.pc_psi, MR=self.mr, eps=eps, Pamb=0.0
+                )
+                isp = float(isp_vac[0] if isinstance(isp_vac, (tuple, list)) else isp_vac)
+                assert 150.0 < isp < 500.0, f"Unphysical chemical Isp={isp:.1f} s at eps={eps}"
+                F_total = isp * self.mdot * self.G0
+            else:
+                F_momentum = self.mdot * ve
+                F_pressure = (pe_pa - ambient_pa) * A_exit
+                F_total = F_momentum + F_pressure
+                isp = F_total / (self.mdot * self.G0)
+                assert 150.0 < isp < 500.0, f"Unphysical chemical Isp={isp:.1f} s at eps={eps}"
 
             results["eps"].append(eps)
             results["mach"].append(mach_e)
             results["pe_bar"].append(pe_pa / 1e5)
             results["ve_m_s"].append(ve)
             results["thrust_kn"].append(F_total / 1000.0)
-            assert 150.0 < isp < 500.0, f"Unphysical chemical Isp={isp:.1f} s at eps={eps}"
             results["isp_s"].append(isp)
 
         return results
@@ -165,7 +174,7 @@ class RocketNozzleSolver:
         # Combined legend
         lines = line1 + line2
         labels = [l.get_label() for l in lines]
-        ax1.legend(lines, labels, loc="lower right", framealpha=0.9)
+        ax1.legend(lines, labels, loc="best", framealpha=0.9)
 
         plt.title(
             f"Nozzle Expansion Performance: {self.ox_name}/{self.fuel_name}\n"
